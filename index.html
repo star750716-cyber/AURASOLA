@@ -1,0 +1,1416 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA SOLA 創業募資計畫</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome (為了商業模式頁面的 icon) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- 自定義動畫樣式 & 商業模式頁面樣式 -->
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; } /* 全局字體更新以配合新頁面 */
+        .font-sans { font-family: 'Noto Sans TC', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* 簡單的進場動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+        .animate-slide-in-left { animation: slideInLeft 0.8s ease-out forwards; }
+        .animate-slide-in-right { animation: slideInRight 0.8s ease-out forwards; }
+
+        /* --- 商業模式頁面特定樣式 (直接移植) --- */
+        .scene {
+            perspective: 1000px;
+            cursor: pointer;
+            height: 400px; /* Default height */
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        /* 翻轉狀態 class */
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card__face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .card__face--front {
+            background: white;
+            z-index: 2;
+            border: 1px solid #e7e5e4;
+        }
+
+        .card__face--back {
+            background: #292524; /* stone-800 */
+            color: #f5f5f4;
+            transform: rotateY(180deg);
+            padding: 2rem;
+            border: 1px solid #1c1917;
+        }
+        
+        /* B2C 背面特別色 */
+        .b2c-back {
+            background: #57534e; /* stone-600 */
+        }
+
+        /* --- 九宮格 Grid 佈局 --- */
+        .bmc-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: auto auto; /* 自動高度 */
+            gap: 1rem;
+        }
+        
+        /* 手機版適配 */
+        @media (max-width: 1024px) {
+            .bmc-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+            .scene {
+                height: 450px;
+            }
+        }
+
+        /* 電腦版 Grid 定位 (5欄佈局) */
+        @media (min-width: 1025px) {
+            /* 第一列：上層邏輯 */
+            .kp { grid-column: 1 / 2; grid-row: 1 / 2; }
+            
+            .ka-kr-col { grid-column: 2 / 3; grid-row: 1 / 2; display: flex; flex-direction: column; gap: 1rem; }
+            .ka { flex: 1; }
+            .kr { flex: 1; }
+            
+            .vp { grid-column: 3 / 4; grid-row: 1 / 2; }
+            
+            .cr-ch-col { grid-column: 4 / 5; grid-row: 1 / 2; display: flex; flex-direction: column; gap: 1rem; }
+            .cr { flex: 1; }
+            .ch { flex: 1; }
+            
+            .cs { grid-column: 5 / 6; grid-row: 1 / 2; }
+            
+            /* 第二列：財務邏輯 (Cost & Revenue) */
+            .cost { grid-column: 1 / 3; grid-row: 2 / 3; }
+            .rev { grid-column: 3 / 6; grid-row: 2 / 3; }
+        }
+
+        .bmc-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.25rem;
+            border: 1px solid #e7e5e4;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .bmc-box:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: #a8a29e;
+        }
+
+        .bmc-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #78716c;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .bmc-content ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .bmc-content li {
+            position: relative;
+            padding-left: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #44403c;
+            border-left: 2px solid #f5f5f4;
+        }
+        
+        /* 重點強調樣式 */
+        .highlight-box {
+            background-color: #fafaf9;
+            border: 1px solid #d6d3d1;
+        }
+        .highlight-box .bmc-title {
+            color: #1c1917;
+        }
+    </style>
+
+    <!-- 設定 Import Map 以支援 React 與 Lucide -->
+    <script type="importmap">
+    {
+        "imports": {
+            "react": "https://esm.sh/react@18.2.0",
+            "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+            "lucide-react": "https://esm.sh/lucide-react@0.292.0"
+        }
+    }
+    </script>
+</head>
+<body class="bg-white">
+    <div id="root"></div>
+
+    <!-- React 應用程式邏輯 -->
+    <script type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { Menu, X, Play, ChevronRight, Droplet, Wind, Battery, Flower, Award, Users, Target, PieChart, Leaf, ArrowRight, AlertCircle, ArrowDown, Milestone, TrendingUp, DollarSign, Store } from 'lucide-react';
+
+        // --- Components ---
+
+        const Navigation = ({ activeTab, setActiveTab }) => {
+          const [isOpen, setIsOpen] = useState(false);
+          const [visible, setVisible] = useState(true);
+          const lastScrollY = useRef(0);
+
+          useEffect(() => {
+            const handleScroll = () => {
+              const currentScrollY = window.scrollY;
+              if (currentScrollY < 10) {
+                setVisible(true);
+              } else if (currentScrollY > lastScrollY.current) {
+                setVisible(false);
+              } else {
+                setVisible(true);
+              }
+              lastScrollY.current = currentScrollY;
+            };
+
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            return () => window.removeEventListener('scroll', handleScroll);
+          }, []);
+
+          const handleNavClick = (id) => {
+            setActiveTab(id);
+            setIsOpen(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => {
+                if (window.scrollY < 50) {
+                    setVisible(false); 
+                }
+            }, 100);
+          };
+
+          const navLinks = [
+            { id: 'home', name: '首頁' },
+            { id: 'about', name: 'About' },
+            { id: 'solution', name: '解決方案' },
+            { id: 'patent', name: '獨特專利' },
+            { id: 'roadmap', name: '發展藍圖' },
+            { id: 'business', name: '商業模式' }, 
+            { id: 'crowdfunding', name: '預購專案' },
+            { id: 'team', name: '核心團隊' },
+          ];
+
+          return (
+            React.createElement("nav", { 
+              className: `fixed w-full z-50 bg-white/95 backdrop-blur-sm shadow-sm py-4 transition-transform duration-500 ease-in-out ${visible ? 'translate-y-0' : '-translate-y-full'}` 
+            },
+              React.createElement("div", { className: "container mx-auto px-6 flex justify-between items-center" },
+                React.createElement("button", { 
+                  onClick: () => handleNavClick('home'),
+                  className: "text-2xl tracking-widest font-serif font-bold text-slate-900 hover:text-[#D4AF37] transition-colors"
+                }, "AURA SOLA"),
+
+                /* Desktop Menu */
+                React.createElement("div", { className: "hidden lg:flex space-x-6 items-center" },
+                  navLinks.map((link) => (
+                    React.createElement("button", { 
+                      key: link.id, 
+                      onClick: () => handleNavClick(link.id),
+                      className: `text-xs uppercase tracking-widest transition-colors relative group ${activeTab === link.id ? 'text-[#D4AF37] font-semibold' : 'text-slate-600 hover:text-[#D4AF37]'}`
+                    }, 
+                      link.name,
+                      activeTab === link.id && React.createElement("span", { className: "absolute -bottom-2 left-0 w-full h-0.5 bg-[#D4AF37]" })
+                    )
+                  )),
+                  React.createElement("button", { 
+                    onClick: () => handleNavClick('crowdfunding'),
+                    className: "bg-[#D4AF37] text-white px-4 py-2 text-xs uppercase tracking-wider hover:bg-[#b5952f] transition-colors rounded-sm ml-2"
+                  }, "立即贊助")
+                ),
+
+                /* Mobile Menu Button */
+                React.createElement("button", { className: "lg:hidden text-slate-900", onClick: () => setIsOpen(!isOpen) },
+                  isOpen ? React.createElement(X, { size: 24 }) : React.createElement(Menu, { size: 24 })
+                )
+              ),
+
+              /* Mobile Menu Overlay */
+              isOpen && (
+                React.createElement("div", { className: "lg:hidden absolute top-full left-0 w-full bg-white shadow-lg py-4 px-6 flex flex-col space-y-4 border-t border-gray-100 h-screen overflow-y-auto pb-20" },
+                  navLinks.map((link) => (
+                    React.createElement("button", { 
+                      key: link.id, 
+                      onClick: () => handleNavClick(link.id),
+                      className: `text-left text-sm uppercase tracking-widest py-3 border-b border-gray-50 ${activeTab === link.id ? 'text-[#D4AF37] font-bold' : 'text-slate-800'}`
+                    }, link.name)
+                  )),
+                  React.createElement("button", { 
+                    onClick: () => handleNavClick('crowdfunding'),
+                    className: "block text-center bg-[#D4AF37] text-white w-full py-3 text-sm uppercase tracking-wider mt-4"
+                  }, "立即贊助")
+                )
+              )
+            )
+          );
+        };
+
+        const HeroSection = ({ onExploreClick }) => {
+          return (
+            React.createElement("div", { className: "relative h-screen flex items-center justify-center overflow-hidden" },
+              /* Video Background */
+              React.createElement("div", { className: "absolute inset-0 z-0" },
+                React.createElement("video", { 
+                  autoPlay: true, loop: true, muted: true, playsInline: true, 
+                  className: "w-full h-full object-cover"
+                },
+                  React.createElement("source", { src: "https://video.wixstatic.com/video/7a9f89_f08b0ce867df444eab6708e264f88d6e/720p/mp4/file.mp4", type: "video/mp4" }),
+                  "您的瀏覽器不支援影片標籤。"
+                ),
+                React.createElement("div", { className: "absolute inset-0 bg-black/30" })
+              ),
+
+              React.createElement("div", { className: "relative z-10 text-center text-white px-6 max-w-4xl mx-auto mt-16 animate-fade-in-up" },
+                React.createElement("p", { className: "text-sm md:text-base uppercase tracking-[0.3em] mb-4 text-[#D4AF37]" }, "Fog Atomizing Diffuser"),
+                React.createElement("h1", { className: "text-5xl md:text-7xl font-serif font-medium mb-6 leading-tight" },
+                  "在呼吸之間", React.createElement("br"), "遇見靜靜盛放的自己"
+                ),
+                React.createElement("p", { className: "text-lg md:text-xl font-light mb-10 text-gray-200 tracking-wide" },
+                  "AURA SOLA 霧化香氛儀"
+                ),
+                
+                React.createElement("div", { className: "flex flex-col md:flex-row gap-4 justify-center items-center" },
+                  React.createElement("button", { className: "group flex items-center justify-center space-x-3 bg-white/10 backdrop-blur-md border border-white/30 px-8 py-4 rounded-full hover:bg-white hover:text-slate-900 transition-all duration-300" },
+                    React.createElement("span", { className: "uppercase tracking-widest text-sm" }, "觀看品牌影片"),
+                    React.createElement("div", { className: "w-8 h-8 rounded-full bg-[#D4AF37] flex items-center justify-center text-white group-hover:scale-110 transition-transform" },
+                      React.createElement(Play, { size: 12, fill: "currentColor" })
+                    )
+                  ),
+                  
+                  React.createElement("button", { 
+                    onClick: onExploreClick,
+                    className: "flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors px-6 py-4 uppercase tracking-widest text-sm"
+                  },
+                    React.createElement("span", null, "探索產品故事"),
+                    React.createElement(ArrowRight, { size: 16 })
+                  )
+                )
+              )
+            )
+          );
+        };
+
+        const SectionHeading = ({ title, subtitle, align = "center" }) => (
+          React.createElement("div", { className: `mb-16 ${align === "left" ? "text-left" : "text-center"} animate-fade-in` },
+            React.createElement("h2", { className: "text-3xl md:text-4xl font-serif text-slate-900 mb-4" }, title),
+            React.createElement("div", { className: `h-0.5 w-16 bg-[#D4AF37] mb-6 ${align === "center" ? "mx-auto" : ""}` }),
+            subtitle && React.createElement("p", { className: "text-slate-500 max-w-2xl mx-auto leading-relaxed" }, subtitle)
+          )
+        );
+
+        const AboutSection = () => {
+          return (
+            React.createElement("div", { className: "py-24 bg-white min-h-screen flex items-center" },
+              React.createElement("div", { className: "container mx-auto px-6" },
+                /* Changed items-center to items-start for top alignment */
+                React.createElement("div", { className: "flex flex-col lg:flex-row items-start gap-16" },
+                  React.createElement("div", { className: "w-full lg:w-5/12 animate-slide-in-left" },
+                    React.createElement("div", { className: "relative sticky top-32" },
+                      React.createElement("img", { 
+                        src: "https://static.wixstatic.com/media/7a9f89_a604f0456e564d07b81029264b5d142c~mv2.png", 
+                        alt: "About Aura Sola", 
+                        className: "w-full h-[600px] object-cover shadow-xl rounded-sm"
+                      }),
+                      React.createElement("div", { className: "absolute -bottom-10 -right-10 bg-[#F9F9F9] p-8 hidden md:block max-w-xs shadow-lg border-l-4 border-[#D4AF37]" },
+                        React.createElement("p", { className: "font-serif italic text-slate-600 text-lg" }, "\"將精油瓶變成像精品香水瓶般的優雅。\"")
+                      )
+                    )
+                  ),
+                  React.createElement("div", { className: "w-full lg:w-7/12 animate-slide-in-right" },
+                    React.createElement("span", { className: "text-[#D4AF37] uppercase tracking-widest text-sm font-semibold mb-2 block" }, "Our Story"),
+                    React.createElement("h2", { className: "text-4xl font-serif text-slate-900 mb-8" }, "幻香 Fantasy Scent"),
+                    React.createElement("p", { className: "text-slate-600 leading-loose mb-6" },
+                      "「幻香」由國際芳療師及視覺設計師創立的芳療選物品牌。我們相信香氣不只是嗅覺的體驗，更是空間的靈魂。"
+                    ),
+                    React.createElement("p", { className: "text-slate-600 leading-loose mb-12" },
+                      "AURA SOLA 是我們對理想生活的解答。結合感性體驗與理性工程，只為打造出心中最完美的擴香儀式。在簡約的設計中，我們探索香氣與美感的極致平衡。"
+                    ),
+                    
+                    /* NEW LAYOUT: Image (Left) + Market Text (Right) */
+                    React.createElement("div", { className: "flex flex-col md:flex-row gap-6 items-start" },
+                        /* Lifestyle Image - Left */
+                        React.createElement("div", { className: "w-full md:w-5/12" },
+                            React.createElement("div", { className: "rounded-lg overflow-hidden shadow-md border border-slate-100 group" },
+                                React.createElement("img", { 
+                                src: "https://static.wixstatic.com/media/7a9f89_3820583251d1449fa4e992ca88f558a0~mv2.png", 
+                                alt: "Aura Sola Lifestyle", 
+                                className: "w-full h-auto group-hover:scale-105 transition-transform duration-700"
+                                })
+                            )
+                        ),
+
+                        /* Market Overview - Right */
+                        React.createElement("div", { className: "w-full md:w-7/12" },
+                            React.createElement("div", { className: "p-6 bg-slate-50 border border-slate-100 rounded-lg h-full" },
+                                React.createElement("h4", { className: "text-[#D4AF37] font-serif text-xl mb-4" }, "市場概況與未來展望"),
+                                React.createElement("p", { className: "text-slate-500 text-sm leading-relaxed mb-4 text-justify" },
+                                    "根據 Value Market Research 報告，全球家用香薰擴散器市場規模預計將從 2024 年的 289.6 億美元成長到 2033 年的 510 億美元，年複合成長率 (CAGR) 預計將達到 6.49%。"
+                                ),
+                                React.createElement("p", { className: "text-slate-500 text-sm leading-relaxed mb-4 text-justify" },
+                                    "隨著消費者對提升室內環境氛圍的需求增加，以及「健康與自我照護」趨勢的興起，具備芳香療癒功能的設備正迎來顯著成長。"
+                                ),
+                                React.createElement("div", { className: "flex items-center gap-4 mt-4 pt-4 border-t border-slate-200" },
+                                    React.createElement("div", { className: "flex flex-col" },
+                                    React.createElement("span", { className: "text-xl font-bold text-slate-800" }, "6.49%"),
+                                    React.createElement("span", { className: "text-[10px] text-slate-400 uppercase tracking-wider" }, "CAGR")
+                                    ),
+                                    React.createElement("div", { className: "h-8 w-px bg-slate-200" }),
+                                    React.createElement("div", { className: "flex flex-col" },
+                                    React.createElement("span", { className: "text-xl font-bold text-slate-800" }, "$51B"),
+                                    React.createElement("span", { className: "text-[10px] text-slate-400 uppercase tracking-wider" }, "2033 規模")
+                                    )
+                                )
+                            )
+                        )
+                    )
+                  )
+                )
+              )
+            )
+          );
+        };
+
+        const FeatureCard = ({ icon: Icon, title, desc }) => (
+          React.createElement("div", { className: "bg-[#F8F9FA] p-8 hover:-translate-y-2 transition-transform duration-300 border-t-2 border-transparent hover:border-[#D4AF37] group h-full shadow-sm hover:shadow-md" },
+            React.createElement("div", { className: "w-12 h-12 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm group-hover:bg-[#D4AF37] transition-colors" },
+              React.createElement(Icon, { className: "text-slate-800 group-hover:text-white transition-colors", size: 24 })
+            ),
+            React.createElement("h3", { className: "text-xl font-serif text-slate-900 mb-4" }, title),
+            React.createElement("p", { className: "text-slate-500 leading-relaxed text-sm text-justify" }, desc)
+          )
+        );
+
+        const PainPointCard = () => (
+          React.createElement("div", { className: "bg-red-50 p-8 rounded-lg border border-red-100 relative overflow-hidden h-full" },
+            React.createElement("div", { className: "absolute top-0 right-0 p-4 opacity-10" },
+              React.createElement(AlertCircle, { size: 100, className: "text-red-500" })
+            ),
+            React.createElement("h3", { className: "text-xl font-serif text-red-800 mb-6 flex items-center" },
+              React.createElement(AlertCircle, { size: 24, className: "mr-2" }),
+              "現行產品痛點分析"
+            ),
+            React.createElement("div", { className: "grid grid-cols-1 gap-6" },
+              React.createElement("div", null,
+                React.createElement("h4", { className: "font-bold text-red-700 mb-3 text-lg" }, "噴嘴阻塞與清潔負擔"),
+                React.createElement("p", { className: "text-red-900/70 text-sm mb-2" }, "噴嘴／管線需直接接觸精油"),
+                React.createElement("div", { className: "bg-white/50 p-4 rounded border border-red-100" },
+                  React.createElement("p", { className: "font-medium text-red-800 text-sm" }, "高黏度精油（岩蘭草、沒藥、廣藿香、樹脂類）"),
+                  React.createElement("div", { className: "flex items-center text-red-500 my-1" },
+                    React.createElement(ArrowDown, { size: 16, className: "mr-1" }),
+                    React.createElement("span", { className: "text-xs font-bold" }, "極易堵塞噴孔")
+                  )
+                )
+              ),
+              React.createElement("div", { className: "flex flex-col justify-center" },
+                React.createElement("h4", { className: "font-bold text-red-700 mb-3 text-lg" }, "一旦阻塞："),
+                React.createElement("ul", { className: "space-y-3" },
+                  React.createElement("li", { className: "flex items-start text-sm text-red-900/80" },
+                    React.createElement("span", { className: "w-2 h-2 bg-red-400 rounded-full mt-1.5 mr-2 flex-shrink-0" }),
+                    "霧化效率下降，使用者需頻繁拆洗"
+                  ),
+                  React.createElement("li", { className: "flex items-start text-sm text-red-900/80" },
+                    React.createElement("span", { className: "w-2 h-2 bg-red-400 rounded-full mt-1.5 mr-2 flex-shrink-0" }),
+                    "清潔不當即造成氣泵損壞"
+                  )
+                )
+              )
+            )
+          )
+        );
+
+        const SolutionSection = () => {
+          return (
+            React.createElement("div", { className: "py-24 bg-white min-h-screen" },
+              React.createElement("div", { className: "container mx-auto px-6" },
+                React.createElement(SectionHeading, { 
+                  title: "解決方案與產品特色", 
+                  subtitle: "我們盤點了現行擴香產品的核心問題，並提出了一次性的解決方案。"
+                }),
+                
+                /* Features Grid */
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-8 mb-20" },
+                  React.createElement(FeatureCard, { 
+                    icon: Wind,
+                    title: "純精油物理擴香",
+                    desc: "健康與純淨：純精油物理擴香，不加水、不加熱。適用坪數 10~20 坪。具備微光/無光模式，營造日夜不同的氛圍體驗。"
+                  }),
+                  React.createElement(FeatureCard, { 
+                    icon: Battery,
+                    title: "隱形磁吸充電",
+                    desc: "內建微型鋰電池、微型氣泵與控制晶片。採用隱形磁吸孔充電方案，連續運作 4-6 小時，間歇模式可達 3 天，隨處安放無拘束。"
+                  }),
+                  React.createElement(FeatureCard, { 
+                    icon: Droplet,
+                    title: "金色霧面陶瓷質感",
+                    desc: "噴頭採金色霧面陶瓷質感塗層，搭配流暢的曲線外型設計，讓精油瓶瞬間化身為像精品香水瓶般的優雅擺飾。"
+                  })
+                ),
+
+                /* Product Images Gallery */
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4 mb-20" },
+                  React.createElement("div", { className: "relative overflow-hidden group rounded-lg shadow-md aspect-[4/5]" },
+                    React.createElement("img", { 
+                      src: "https://static.wixstatic.com/media/7a9f89_a355b5c59cea425ba6973f985a4c0acc~mv2.png", 
+                      alt: "AURA SOLA Detail 1", 
+                      className: "w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    }),
+                    React.createElement("div", { className: "absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" })
+                  ),
+                  React.createElement("div", { className: "relative overflow-hidden group rounded-lg shadow-md aspect-[4/5] mt-8 md:mt-0" },
+                    React.createElement("img", { 
+                      src: "https://static.wixstatic.com/media/7a9f89_e13eb5553b784a7e92f96cd8415d4063~mv2.png", 
+                      alt: "AURA SOLA Detail 2", 
+                      className: "w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    }),
+                    React.createElement("div", { className: "absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" })
+                  ),
+                  React.createElement("div", { className: "relative overflow-hidden group rounded-lg shadow-md aspect-[4/5]" },
+                    React.createElement("img", { 
+                      src: "https://static.wixstatic.com/media/7a9f89_fb8543521dbb4eada50d6182627593dd~mv2.png", 
+                      alt: "AURA SOLA Detail 3", 
+                      className: "w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    }),
+                    React.createElement("div", { className: "absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" })
+                  )
+                ),
+
+                /* Pain Point Analysis & Sola Flower Material */
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-8" },
+                  React.createElement(PainPointCard),
+                  React.createElement("div", { className: "rounded-lg overflow-hidden border border-white/20 shadow-lg relative group h-full" },
+                     React.createElement("img", { 
+                       src: "https://static.wixstatic.com/media/7a9f89_b83e782cf08842d4b2f052f5b691ac64~mv2.jpg", 
+                       alt: "Sola Flower Texture Detail", 
+                       className: "w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                     }),
+                     React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-80" }),
+                     React.createElement("div", { className: "absolute bottom-6 left-6 text-white" },
+                        React.createElement("h4", { className: "text-xl font-serif mb-2" }, "天然永續素材"),
+                        React.createElement("p", { className: "text-sm text-gray-200" }, "可重複使用、可染色、香氛持久，徹底解決噴嘴阻塞問題。")
+                     )
+                  )
+                ),
+
+                /* New Added Image: Comparison/Pain Point Diagram */
+                React.createElement("div", { className: "mt-12 w-full flex justify-center" },
+                     React.createElement("img", { 
+                       src: "https://static.wixstatic.com/media/7a9f89_0ce9bc5897524310a47964feeec52fe4~mv2.png", 
+                       alt: "Product Comparison Diagram", 
+                       className: "w-full max-w-5xl h-auto rounded-lg shadow-sm border border-gray-100" 
+                     })
+                )
+              )
+            )
+          );
+        };
+
+        const PatentSection = () => {
+          return (
+            React.createElement("div", { className: "py-24 bg-slate-900 text-white min-h-screen relative flex items-center" },
+              React.createElement("div", { className: "absolute top-0 right-0 w-1/3 h-full bg-[#D4AF37]/10 skew-x-12 transform origin-top translate-x-20" }),
+              
+              React.createElement("div", { className: "container mx-auto px-6 relative z-10" },
+                React.createElement("div", { className: "flex flex-col md:flex-row gap-16" },
+                  React.createElement("div", { className: "w-full md:w-1/2 order-2 md:order-1 animate-slide-in-left" },
+                    React.createElement("span", { className: "text-[#D4AF37] uppercase tracking-widest text-sm font-semibold mb-2 block" }, "Unique Patent"),
+                    React.createElement("h2", { className: "text-4xl md:text-5xl font-serif mb-8" }, 
+                      "可替換式索拉花噴頭", React.createElement("br"),
+                      React.createElement("span", { className: "text-2xl italic text-gray-400" }, "Sola Flower Nozzle")
+                    ),
+                    
+                    React.createElement("div", { className: "space-y-8" },
+                      React.createElement("div", { className: "flex items-start space-x-4" },
+                        React.createElement("div", { className: "mt-1" }, React.createElement(Flower, { className: "text-[#D4AF37]", size: 28 })),
+                        React.createElement("div", null,
+                          React.createElement("h3", { className: "text-xl font-medium mb-2" }, "免清潔、零阻塞"),
+                          React.createElement("p", { className: "text-gray-400 font-light leading-relaxed" },
+                            "全球首創將擴香噴頭與索拉花結合。解決傳統噴嘴堵塞痛點，無需拆洗，只需像換花一樣優雅替換。"
+                          )
+                        )
+                      ),
+                      
+                      React.createElement("div", { className: "flex items-start space-x-4" },
+                        React.createElement("div", { className: "mt-1" }, React.createElement(Target, { className: "text-[#D4AF37]", size: 28 })),
+                        React.createElement("div", null,
+                          React.createElement("h3", { className: "text-xl font-medium mb-2" }, "虹吸霧化結構專利"),
+                          React.createElement("p", { className: "text-gray-400 font-light leading-relaxed" },
+                            "將精油物理特性當成設計核心。獨家虹吸結構確保高黏度精油（如岩蘭草）也能順暢擴香。"
+                          )
+                        )
+                      ),
+
+                      React.createElement("div", { className: "flex items-start space-x-4" },
+                        React.createElement("div", { className: "mt-1" }, React.createElement(Award, { className: "text-[#D4AF37]", size: 28 })),
+                        React.createElement("div", null,
+                          React.createElement("h3", { className: "text-xl font-medium mb-2" }, "儀式感美學"),
+                          React.createElement("p", { className: "text-gray-400 font-light leading-relaxed" },
+                            "「換花 = 換香氣」。索拉花隨著精油浸潤會呈現獨特紋理與色澤，是視覺與嗅覺的雙重饗宴。"
+                          )
+                        )
+                      ),
+
+                      /* New Sola Flower Material Description */
+                      React.createElement("div", { className: "mt-8" },
+                        /* 文字說明區塊 */
+                        React.createElement("div", { className: "p-6 bg-white/5 rounded-xl border border-white/10 relative overflow-hidden group mb-6" },
+                           React.createElement("div", { className: "absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity" },
+                              React.createElement(Leaf, { size: 60 })
+                           ),
+                           React.createElement("h4", { className: "text-[#D4AF37] text-md font-semibold mb-3 tracking-wide" },
+                             "#天然永續素材，可重複使用、可染色、香氛持久"
+                           ),
+                           React.createElement("p", { className: "text-gray-300 font-light text-sm leading-relaxed text-justify" },
+                             "索拉花 （Sola Flower），又稱蓪草花、擴香花，是一種由「索拉木」或「蓪草」等植物的莖部刨製成的手工花材，質感輕薄。"
+                           )
+                        ),
+
+                        /* 獨立圖片區塊 */
+                        React.createElement("div", { className: "rounded-xl overflow-hidden border border-white/10 shadow-lg relative group" },
+                           React.createElement("img", { 
+                             src: "https://static.wixstatic.com/media/7a9f89_845d1e0d027d449c8655fbdefcf13034~mv2.jpg", 
+                             alt: "Sola Flower Texture Detail", 
+                             className: "w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"
+                           }),
+                           React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-60" }),
+                           React.createElement("div", { className: "absolute bottom-4 left-4" },
+                              React.createElement("span", { className: "text-xs font-light text-white/80 uppercase tracking-widest" }, "Handcrafted Texture")
+                           )
+                        )
+                      )
+                    )
+                  ),
+                  
+                  React.createElement("div", { className: "w-full md:w-1/2 order-1 md:order-2 flex flex-col space-y-6 animate-slide-in-right" },
+                     /* Mockup of the nozzle mechanism */
+                    React.createElement("div", { className: "relative rounded-lg overflow-hidden border border-white/10 shadow-2xl" },
+                      React.createElement("img", { 
+                        src: "https://static.wixstatic.com/media/7a9f89_72358e16fdf54c4d8d8e4b56b77e274d~mv2.png", 
+                        alt: "Sola Flower Mechanism", 
+                        className: "w-full h-auto opacity-90 hover:scale-105 transition-transform duration-700"
+                      }),
+                      React.createElement("div", { className: "absolute bottom-6 left-6" },
+                        React.createElement("div", { className: "bg-white/10 backdrop-blur px-4 py-2 rounded text-xs uppercase tracking-widest text-white border border-white/20" },
+                          "Patent Pending"
+                        )
+                      )
+                    ),
+
+                    /* Existing Image for Sola Flower Material */
+                     React.createElement("div", { className: "relative rounded-lg overflow-hidden border border-white/10 shadow-2xl" },
+                      React.createElement("img", { 
+                        src: "https://static.wixstatic.com/media/7a9f89_2aadb4d9a4444045971038b9b634a36c~mv2.jpg", 
+                        alt: "Sola Flower Material", 
+                        className: "w-full h-auto opacity-90 hover:scale-105 transition-transform duration-700"
+                      }),
+                       React.createElement("div", { className: "absolute bottom-6 right-6" },
+                        React.createElement("div", { className: "bg-[#D4AF37]/80 backdrop-blur px-4 py-2 rounded text-xs uppercase tracking-widest text-white shadow-lg" },
+                          "Natural Material"
+                        )
+                      )
+                    ),
+
+                    /* Moved Image */
+                    React.createElement("div", { className: "relative rounded-lg overflow-hidden border border-white/10 shadow-2xl" },
+                      React.createElement("img", { 
+                        src: "https://static.wixstatic.com/media/7a9f89_a5bbe54deb554f4faa97fc5bf21be79a~mv2.png", 
+                        alt: "Sola Material Detail", 
+                        className: "w-full h-auto opacity-90 hover:scale-105 transition-transform duration-700"
+                      })
+                    )
+                  )
+                )
+              )
+            )
+          );
+        };
+
+        // --- Roadmap Section (Updated with Series A) ---
+        const RoadmapSection = () => {
+          const milestones = [
+            {
+              period: "2026 Q3",
+              title: "產品發布 & 種子輪募資",
+              desc: "推出 MVP 產品，完成種子輪 (Seed) 募資，釋出 20% 股份，公司估值 2,000 萬元。",
+              icon: Milestone,
+              color: "bg-blue-100 text-blue-600"
+            },
+            {
+              period: "2026 Q4",
+              title: "美業試點",
+              desc: "與美業合作商業訂閱方案。目標：200 台，預估營收 130 萬。",
+              icon: Store,
+              color: "bg-pink-100 text-pink-600"
+            },
+            {
+              period: "2027 Q1",
+              title: "市場拓展",
+              desc: "拓展至瑜珈健身教室市場，持續推動商業訂閱。目標：500 台，預估營收 500 萬。",
+              icon: TrendingUp,
+              color: "bg-purple-100 text-purple-600"
+            },
+            {
+              period: "2027 Q2",
+              title: "B2C 規模化",
+              desc: "營收模式從 B2B 演進至 B2C，透過群眾募資宣傳實現規模化。目標：1000 台，預估營收 1,000 萬。",
+              icon: Users,
+              color: "bg-green-100 text-green-600"
+            },
+            {
+              period: "2027 Q4",
+              title: "A 輪募資 (Series A)",
+              desc: "預計啟動 A 輪募資計畫，擴大市場佔有率與國際市場佈局。",
+              icon: DollarSign,
+              color: "bg-[#D4AF37] text-white" 
+            }
+          ];
+
+          return (
+            React.createElement("div", { className: "py-24 bg-white min-h-screen" },
+              React.createElement("div", { className: "container mx-auto px-6" },
+                React.createElement(SectionHeading, { 
+                  title: "發展藍圖", 
+                  subtitle: "我們的發展藍圖以「里程碑」為導向，按部就班實現從產品驗證到市場規模化的願景。"
+                }),
+
+                /* Intro Text */
+                React.createElement("div", { className: "max-w-4xl mx-auto mb-16 text-center" },
+                  React.createElement("p", { className: "text-slate-600 leading-relaxed text-lg" },
+                    "我們計畫在 2026 Q3 推出 MVP，Q4 進行美業試點，2027 Q1 拓展到瑜珈健身教室市場，並在 2027 Q2 營收模式從 B2B 演進至 B2C 透過群眾募資宣傳實現規模化。"
+                  )
+                ),
+
+                /* Timeline & Milestones */
+                React.createElement("div", { className: "relative max-w-5xl mx-auto mb-20" },
+                  /* Vertical Line (Desktop) */
+                  React.createElement("div", { className: "hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gray-200 transform -translate-x-1/2" }),
+                  
+                  milestones.map((item, index) => (
+                    React.createElement("div", { key: index, className: `flex flex-col md:flex-row items-center justify-between mb-12 relative ${index % 2 === 0 ? 'md:flex-row-reverse' : ''}` },
+                      /* Content Box */
+                      React.createElement("div", { className: "w-full md:w-5/12 p-6 bg-white border border-gray-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 z-10" },
+                        React.createElement("div", { className: "flex items-center mb-4" },
+                          React.createElement("span", { className: `px-3 py-1 rounded text-xs font-bold uppercase tracking-wider mr-3 ${item.color.includes('bg-[#D4AF37]') ? 'bg-[#D4AF37] text-white' : item.color}` }, item.period),
+                          React.createElement(item.icon, { size: 20, className: item.color.includes('bg-[#D4AF37]') ? 'text-[#D4AF37]' : "text-slate-400" })
+                        ),
+                        React.createElement("h3", { className: "text-xl font-serif text-slate-900 mb-2" }, item.title),
+                        React.createElement("p", { className: "text-slate-500 text-sm leading-relaxed" }, item.desc)
+                      ),
+                      
+                      /* Center Dot */
+                      React.createElement("div", { className: "hidden md:flex absolute left-1/2 transform -translate-x-1/2 w-8 h-8 bg-white border-4 border-[#D4AF37] rounded-full items-center justify-center z-10" }),
+                      
+                      /* Empty Space for alignment */
+                      React.createElement("div", { className: "w-full md:w-5/12" })
+                    )
+                  ))
+                ),
+
+                /* Fundraising Info Card */
+                React.createElement("div", { className: "bg-[#F8F9FA] rounded-2xl p-10 max-w-4xl mx-auto border-t-4 border-[#D4AF37]" },
+                  React.createElement("div", { className: "flex items-center mb-8" },
+                    React.createElement(DollarSign, { className: "text-[#D4AF37] mr-3", size: 32 }),
+                    React.createElement("h3", { className: "text-2xl font-serif text-slate-900" }, "企業募資階段")
+                  ),
+                  
+                  React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-10" },
+                    React.createElement("div", null,
+                      React.createElement("h4", { className: "text-sm text-slate-500 uppercase tracking-widest mb-2" }, "Valuation"),
+                      React.createElement("p", { className: "text-4xl font-bold text-slate-900 mb-6" }, "NT$ 2,000萬", 
+                        React.createElement("span", { className: "text-base font-normal text-slate-500 ml-2" }, "(預估市值)")
+                      ),
+                      
+                      React.createElement("h4", { className: "text-sm text-slate-500 uppercase tracking-widest mb-2" }, "Seed Round"),
+                      React.createElement("p", { className: "text-xl font-medium text-slate-800" }, "釋出 20% 股份"),
+                      React.createElement("p", { className: "text-sm text-slate-500" }, "預計 2026 Q3 完成募資")
+                    ),
+                    
+                    React.createElement("div", null,
+                      React.createElement("ul", { className: "space-y-4" },
+                        React.createElement("li", { className: "flex items-start" },
+                          React.createElement("div", { className: "mt-1.5 w-2 h-2 rounded-full bg-[#D4AF37] mr-3 flex-shrink-0" }),
+                          React.createElement("div", null,
+                            React.createElement("span", { className: "block font-bold text-slate-900" }, "2026 Q4"),
+                            React.createElement("span", { className: "text-sm text-slate-600" }, "目標 200 台 / 營收 130 萬")
+                          )
+                        ),
+                        React.createElement("li", { className: "flex items-start" },
+                          React.createElement("div", { className: "mt-1.5 w-2 h-2 rounded-full bg-[#D4AF37] mr-3 flex-shrink-0" }),
+                          React.createElement("div", null,
+                            React.createElement("span", { className: "block font-bold text-slate-900" }, "2027 Q1"),
+                            React.createElement("span", { className: "text-sm text-slate-600" }, "目標 500 台 / 營收 500 萬")
+                          )
+                        ),
+                        React.createElement("li", { className: "flex items-start" },
+                          React.createElement("div", { className: "mt-1.5 w-2 h-2 rounded-full bg-[#D4AF37] mr-3 flex-shrink-0" }),
+                          React.createElement("div", null,
+                            React.createElement("span", { className: "block font-bold text-slate-900" }, "2027 Q2"),
+                            React.createElement("span", { className: "text-sm text-slate-600" }, "目標 1000 台 / 營收 1000 萬")
+                          )
+                        )
+                      )
+                    )
+                  ),
+                  
+                  React.createElement("div", { className: "mt-8 pt-6 border-t border-gray-200 text-sm text-slate-600 text-left" },
+                    "註：全台美業從業家數約 38,352 家（財政部統計：美髮院及髮廊＋理髮店＋美甲美睫服務＋其他美容美體服務），市場潛力巨大。"
+                  )
+                )
+              )
+            )
+          );
+        };
+
+        // --- NEW: Business Model Section (Exact Replica using dangerouslySetInnerHTML for strict HTML adherence) ---
+        const BusinessModelSection = () => {
+          const contentHTML = `
+            <div class="max-w-7xl mx-auto space-y-12 py-12">
+                <div class="flex flex-col md:flex-row justify-between items-end border-b border-stone-300 pb-6">
+                    <div>
+                        <div class="text-xs font-bold tracking-[0.2em] text-stone-500 mb-2 uppercase">Subscription Strategy</div>
+                        <h1 class="text-4xl md:text-5xl font-serif text-stone-900">
+                            AURA SOLA <span class="italic text-stone-400 text-3xl md:text-4xl block md:inline mt-2 md:mt-0">Business Canvas</span>
+                        </h1>
+                    </div>
+                    <div class="mt-6 md:mt-0 text-right">
+                        <p class="text-sm text-stone-600 font-medium">美業賦能與居家訂閱計畫</p>
+                        <p class="text-xs text-stone-400 mt-1 uppercase tracking-widest">Ver 2.0 / 2026 Edition</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                    <div class="scene">
+                        <div class="card" onclick="this.classList.toggle('is-flipped')">
+                            <!-- B2B Front (Updated Background Image with Overlay) -->
+                            <div class="card__face card__face--front hover:border-stone-400 transition-colors"
+                                 style="background-image: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)), url('https://static.wixstatic.com/media/7a9f89_448f5dcab9664e75ba2c1f40192814e8~mv2.jpg'); background-size: cover; background-position: center;">
+                                <div class="w-20 h-20 bg-stone-100 rounded-full flex items-center justify-center mb-6 shadow-sm">
+                                    <i class="fa-solid fa-store text-3xl text-stone-600"></i>
+                                </div>
+                                <h2 class="text-2xl font-serif font-bold text-stone-800 mb-2 relative z-10">B2B 美業賦能方案</h2>
+                                <p class="text-stone-600 mb-6 text-sm tracking-wide relative z-10 font-medium">FOR SALONS & SPAS</p>
+                                <span class="px-5 py-2 border border-stone-400 text-stone-700 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-stone-800 hover:text-white transition-colors relative z-10 bg-white/50 backdrop-blur-sm">
+                                    <i class="fa-solid fa-rotate mr-2"></i>點擊查看細節
+                                </span>
+                            </div>
+                            <div class="card__face card__face--back">
+                                <div class="w-full px-8">
+                                    <h3 class="text-xl font-serif font-bold mb-6 border-b border-stone-600 pb-4 text-center">B2B 訂閱內容</h3>
+                                    <ul class="space-y-4 text-left text-sm">
+                                        <li class="flex items-start"><i class="fa-solid fa-check text-stone-400 mt-1 mr-3"></i><span><strong>品牌專屬氣味設計：</strong>由專業調香師打造店舖識別香氛。</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-check text-stone-400 mt-1 mr-3"></i><span><strong>雙機配置與耗材：</strong>含專業擴香機 x2、每月精油/索拉花補給。</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-check text-stone-400 mt-1 mr-3"></i><span><strong>定期巡店維護：</strong>專人清潔噴頭，確保擴香效率。</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-check text-stone-400 mt-1 mr-3"></i><span><strong>產品分潤權：</strong>店內銷售居家禮盒享經銷折扣。</span></li>
+                                    </ul>
+                                    <div class="mt-8 pt-4 border-t border-stone-600 flex justify-between items-center text-xs tracking-widest text-stone-400">
+                                        <span>年約月繳制</span>
+                                        <button class="bg-stone-100 text-stone-900 hover:bg-white px-4 py-2 rounded transition font-bold">聯繫顧問</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="scene">
+                        <div class="card" onclick="this.classList.toggle('is-flipped')">
+                            <!-- B2C Front (Updated Background Image with Overlay) -->
+                            <div class="card__face card__face--front hover:border-stone-400 transition-colors"
+                                 style="background-image: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)), url('https://static.wixstatic.com/media/7a9f89_d3f266dd6043404c85b49eaebd3fd70b~mv2.jpg'); background-size: cover; background-position: center;">
+                                <div class="w-20 h-20 bg-stone-100 rounded-full flex items-center justify-center mb-6 shadow-sm">
+                                    <i class="fa-solid fa-house-chimney text-3xl text-stone-600"></i>
+                                </div>
+                                <h2 class="text-2xl font-serif font-bold text-stone-800 mb-2 relative z-10">B2C 居家香氛訂閱</h2>
+                                <p class="text-stone-600 mb-6 text-sm tracking-wide relative z-10 font-medium">FOR HOME & LIFESTYLE</p>
+                                <span class="px-5 py-2 border border-stone-400 text-stone-700 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-stone-600 hover:text-white transition-colors relative z-10 bg-white/50 backdrop-blur-sm">
+                                    <i class="fa-solid fa-rotate mr-2"></i>點擊查看細節
+                                </span>
+                            </div>
+                            <div class="card__face card__face--back b2c-back">
+                                <div class="w-full px-8">
+                                    <h3 class="text-xl font-serif font-bold mb-6 border-b border-stone-400 pb-4 text-center">VIP 會員權益</h3>
+                                    <ul class="space-y-4 text-left text-sm">
+                                        <li class="flex items-start"><i class="fa-solid fa-star text-yellow-200 mt-1 mr-3"></i><span><strong>每月香氛配送：</strong>當季精油 x1 + 手工索拉花 x1。</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-star text-yellow-200 mt-1 mr-3"></i><span><strong>機器免費租賃：</strong>訂閱期間享有一台居家擴香機使用權。</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-star text-yellow-200 mt-1 mr-3"></i><span><strong>會員專屬工作坊：</strong>免費參加每季線下調香/花藝課程。</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-star text-yellow-200 mt-1 mr-3"></i><span><strong>生日禮遇：</strong>壽星當月贈送限定款複方精油。</span></li>
+                                    </ul>
+                                    <div class="mt-8 pt-4 border-t border-stone-400 flex justify-between items-center text-xs tracking-widest text-stone-300">
+                                        <span>彈性訂閱可暫停</span>
+                                        <button class="bg-white text-stone-600 hover:bg-stone-100 px-4 py-2 rounded transition font-bold">立即訂閱</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative py-4">
+                    <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                        <div class="w-full border-t border-stone-300"></div>
+                    </div>
+                    <div class="relative flex justify-center">
+                        <span class="px-4 bg-[#f5f5f4] text-sm font-bold tracking-[0.1em] text-stone-400 uppercase">
+                            Detailed Business Model Canvas
+                        </span>
+                    </div>
+                </div>
+
+                <div class="bmc-grid">
+                    <div class="bmc-box kp">
+                        <div class="bmc-title"><i class="fa-solid fa-handshake"></i> 關鍵合作夥伴 (KP)</div>
+                        <div class="bmc-content">
+                            <ul>
+                                <li>美業公會與培訓機構</li>
+                                <li>連鎖髮廊/美甲沙龍總部</li>
+                                <li>室內設計師 (商業空間)</li>
+                                <li>法國格拉斯精油原廠</li>
+                                <li>精密霧化噴頭 OEM 廠</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="ka-kr-col">
+                        <div class="bmc-box ka">
+                            <div class="bmc-title"><i class="fa-solid fa-bolt"></i> 關鍵活動 (KA)</div>
+                            <div class="bmc-content">
+                                <ul>
+                                    <li>B2B 品牌專屬氣味設計</li>
+                                    <li>美業店家教育訓練</li>
+                                    <li>訂閱制物流配送管理</li>
+                                    <li>索拉花/精油選品策劃</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bmc-box kr">
+                            <div class="bmc-title"><i class="fa-solid fa-database"></i> 關鍵資源 (KR)</div>
+                            <div class="bmc-content">
+                                <ul>
+                                    <li>專業調香師團隊</li>
+                                    <li>奈米霧化專利技術</li>
+                                    <li>美業通路業務開發團隊</li>
+                                    <li>索拉花手工藝供應鏈</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bmc-box vp highlight-box shadow-lg" style="z-index: 10;">
+                        <div class="bmc-title text-stone-900"><i class="fa-solid fa-gift"></i> 價值主張 (VP)</div>
+                        <div class="bmc-content">
+                            <ul class="mb-4 border-b border-stone-300 pb-2">
+                                <li class="font-bold text-[#b5952f]">專利噴頭免清洗，解決阻塞痛點。</li>
+                                <li class="font-bold text-[#b5952f]">天然素材耗材，可分解。</li>
+                            </ul>
+                            <p class="font-bold mb-2 text-stone-700 text-sm bg-stone-200 px-2 py-1 inline-block rounded">B2B 空間加值</p>
+                            <ul class="mb-4">
+                                <li>打造店舖「氣味識別」，深化記憶</li>
+                                <li>提升服務質感與滯留舒適度</li>
+                            </ul>
+                            <p class="font-bold mb-2 text-stone-700 text-sm bg-stone-200 px-2 py-1 inline-block rounded">B2C 五感療癒</p>
+                            <ul>
+                                <li>純精油冷噴，保留植物能量</li>
+                                <li>結合索拉花藝，視覺嗅覺雙重饗宴</li>
+                                <li>自動補給，香氛生活零斷層</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="cr-ch-col">
+                        <div class="bmc-box cr">
+                            <div class="bmc-title"><i class="fa-solid fa-heart"></i> 客戶關係 (CR)</div>
+                            <div class="bmc-content">
+                                <ul>
+                                    <li>B2B 定期巡店維護</li>
+                                    <li>專屬氣味顧問諮詢</li>
+                                    <li>訂閱會員專屬 App</li>
+                                    <li>線下調香工作坊</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bmc-box ch">
+                            <div class="bmc-title"><i class="fa-solid fa-route"></i> 通路 (CH)</div>
+                            <div class="bmc-content">
+                                <ul>
+                                    <li>美業店家展示 (Showroom)</li>
+                                    <li>品牌官網 (訂閱入口)</li>
+                                    <li>美業採購 B2B 平台</li>
+                                    <li>設計師/美甲師口碑推薦</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bmc-box cs">
+                        <div class="bmc-title"><i class="fa-solid fa-users"></i> 目標客群 (CS)</div>
+                        <div class="bmc-content">
+                            <p class="font-bold mb-1 text-sm text-stone-600">B2B 美業夥伴</p>
+                            <ul class="mb-3">
+                                <li>美髮沙龍 (Hair Salons)</li>
+                                <li>美甲美睫 (Nail & Lash)</li>
+                                <li>SPA 會館</li>
+                            </ul>
+                            <p class="font-bold mb-1 text-sm text-stone-600">B2C 個人用戶</p>
+                            <ul>
+                                <li>重視儀式感的沙龍顧客</li>
+                                <li>居家生活家</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bmc-box cost bg-stone-50">
+                        <div class="bmc-title"><i class="fa-solid fa-file-invoice-dollar"></i> 成本結構 (Cost)</div>
+                        <div class="bmc-content grid grid-cols-2 gap-4">
+                            <ul>
+                                <li>硬體攤提成本</li>
+                                <li>精油與花材採購</li>
+                                <li>調香師/業務人事費</li>
+                            </ul>
+                            <ul>
+                                <li>物流配送運費</li>
+                                <li>行銷活動與體驗會</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bmc-box rev bg-stone-100 border-stone-300">
+                        <div class="bmc-title text-stone-800"><i class="fa-solid fa-sack-dollar"></i> 收益流 (Revenue)</div>
+                        <div class="bmc-content grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <strong class="block text-sm text-stone-700 mb-1">B2B 美業訂閱</strong>
+                                <ul>
+                                    <li>年約月繳服務費</li>
+                                    <li>額外耗材採購</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <strong class="block text-sm text-stone-700 mb-1">B2C 居家訂閱</strong>
+                                <ul>
+                                    <li>月訂閱費</li>
+                                    <li>禮盒加購</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 w-full flex justify-center">
+                     <img src="https://static.wixstatic.com/media/7a9f89_771e7f1db648492f8c37ba0b8d27efff~mv2.png" alt="Business Model Diagram" class="w-full max-w-6xl h-auto rounded-lg shadow-sm border border-stone-200" />
+                </div>
+                
+                <div class="mt-8 w-full flex justify-center">
+                     <img src="https://static.wixstatic.com/media/7a9f89_2112212d09324097a19e79cdce1c44cd~mv2.png" alt="Business Model Strategy" class="w-full max-w-6xl h-auto rounded-lg shadow-sm border border-stone-200" />
+                </div>
+
+                <footer class="text-center text-stone-400 text-xs tracking-widest pb-8 pt-4">
+                    &copy; 2026 AURA SOLA Inc. All rights reserved.
+                </footer>
+            </div>
+          `;
+
+          // 使用 dangerouslySetInnerHTML 插入純 HTML 內容，確保與您提供的代碼完全一致
+          return React.createElement("div", { 
+            className: "py-24 bg-[#f5f5f4] min-h-screen", // 使用 stone-100 背景色
+            dangerouslySetInnerHTML: { __html: contentHTML }
+          });
+        };
+
+        const FundingTier = ({ title, price, discount, items, limit, highlight = false }) => (
+          React.createElement("div", { className: `p-8 border relative flex flex-col h-full transition-all duration-300 ${highlight ? 'border-[#D4AF37] shadow-xl bg-white scale-105 z-10' : 'border-gray-200 bg-gray-50 hover:border-gray-300'}` },
+            highlight && React.createElement("div", { className: "absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#D4AF37] text-white text-xs px-3 py-1 uppercase tracking-widest font-bold" },
+              "Most Popular"
+            ),
+            React.createElement("h3", { className: "text-xl font-serif text-slate-900 mb-2" }, title),
+            React.createElement("div", { className: "flex items-baseline mb-4" },
+              React.createElement("span", { className: "text-sm text-gray-400 line-through mr-2" }, 
+                `NT$ ${Math.round(price / (parseInt(discount)/100 * 0.1 + (discount.includes('折') ? parseInt(discount)/100 : 0)) * 10).toLocaleString()}`
+              ),
+              React.createElement("span", { className: "text-3xl font-bold text-[#D4AF37]" }, `NT$ ${price.toLocaleString()}`)
+            ),
+            React.createElement("div", { className: "mb-6" },
+              React.createElement("span", { className: "bg-slate-900 text-white text-xs px-2 py-1 rounded" }, discount),
+              React.createElement("span", { className: "ml-2 text-xs text-slate-500" }, `限量 ${limit} 組`)
+            ),
+            React.createElement("ul", { className: "space-y-3 mb-8 flex-1" },
+              items.map((item, idx) => (
+                React.createElement("li", { key: idx, className: "flex items-start text-sm text-slate-600" },
+                  React.createElement(ChevronRight, { size: 16, className: "text-[#D4AF37] mr-1 flex-shrink-0 mt-0.5" }),
+                  item
+                )
+              ))
+            ),
+            React.createElement("button", { className: `w-full py-3 text-sm uppercase tracking-widest transition-colors ${highlight ? 'bg-[#D4AF37] text-white hover:bg-[#b5952f]' : 'bg-slate-900 text-white hover:bg-slate-800'}` },
+              "支持此方案"
+            )
+          )
+        );
+
+        const ProgressBar = ({ current, target, percentage }) => (
+          React.createElement("div", { className: "mb-12" },
+            React.createElement("div", { className: "flex justify-between items-end mb-2" },
+              React.createElement("div", null,
+                React.createElement("span", { className: "text-4xl font-serif font-bold text-[#D4AF37]" }, `${percentage}%`),
+                React.createElement("span", { className: "text-slate-500 ml-2 text-sm" }, "達標率")
+              ),
+              React.createElement("div", { className: "text-right" },
+                React.createElement("p", { className: "text-slate-900 font-medium" }, `NT$ ${current}`),
+                React.createElement("p", { className: "text-slate-400 text-xs" }, `目標 NT$ ${target}`)
+              )
+            ),
+            React.createElement("div", { className: "w-full bg-gray-200 h-2 rounded-full overflow-hidden" },
+              React.createElement("div", { className: "bg-[#D4AF37] h-full rounded-full transition-all duration-1000 ease-out", style: { width: `${Math.min(percentage, 100)}%` } })
+            )
+          )
+        );
+
+        const CrowdfundingSection = () => {
+          return (
+            React.createElement("div", { className: "py-24 bg-[#FAFAFA] min-h-screen" },
+              React.createElement("div", { className: "container mx-auto px-6" },
+                React.createElement(SectionHeading, { 
+                  title: "預購專案", 
+                  subtitle: "加入我們的創業旅程，讓 AURA SOLA 成為您生活中的第一道香氣儀式。"
+                }),
+
+                /* Status Bar */
+                React.createElement("div", { className: "max-w-4xl mx-auto bg-white p-8 shadow-sm mb-16 border border-gray-100 rounded-xl" },
+                   React.createElement(ProgressBar, { current: "850,000", target: "2,000,000", percentage: 42 }),
+                   
+                   React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6 text-center" },
+                     React.createElement("div", { className: "p-4 border border-gray-100 rounded bg-gray-50" },
+                       React.createElement("h4", { className: "text-sm text-slate-500 mb-1" }, "目標 100%"),
+                       React.createElement("p", { className: "font-serif text-lg text-slate-900" }, "NT$ 200萬"),
+                       React.createElement("p", { className: "text-xs text-[#D4AF37] mt-1" }, "贈送專屬收納絨布袋")
+                     ),
+                     React.createElement("div", { className: "p-4 border border-gray-100 rounded opacity-50" },
+                       React.createElement("h4", { className: "text-sm text-slate-500 mb-1" }, "目標 200%"),
+                       React.createElement("p", { className: "font-serif text-lg text-slate-900" }, "NT$ 400萬"),
+                       React.createElement("p", { className: "text-xs text-slate-400 mt-1" }, "解鎖新色「月光銀」")
+                     ),
+                     React.createElement("div", { className: "p-4 border border-gray-100 rounded opacity-50" },
+                       React.createElement("h4", { className: "text-sm text-slate-500 mb-1" }, "目標 300%"),
+                       React.createElement("p", { className: "font-serif text-lg text-slate-900" }, "NT$ 600萬"),
+                       React.createElement("p", { className: "text-xs text-slate-400 mt-1" }, "調香師聯名精油")
+                     )
+                   )
+                ),
+
+                /* Pricing Tiers */
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24" },
+                  React.createElement(FundingTier, { 
+                    title: "【超早鳥】極致體驗組",
+                    price: 2680,
+                    discount: "55折",
+                    limit: "200",
+                    highlight: true,
+                    items: ["主機 x1", "琥珀瓶 x1", "索拉花噴頭 x3 (半年份)", "磁吸充電飾品 x1"]
+                  }),
+                  React.createElement(FundingTier, { 
+                    title: "【早鳥】優雅入門組",
+                    price: 1980,
+                    discount: "6折",
+                    limit: "500",
+                    items: ["主機 x1", "琥珀瓶 x1", "索拉花噴頭 x1"]
+                  }),
+                  React.createElement(FundingTier, { 
+                    title: "【雙人】共享儀式組",
+                    price: 3880,
+                    discount: "58折",
+                    limit: "300",
+                    items: ["主機 x2", "琥珀瓶 x2", "索拉花噴頭 x2", "磁吸充電 x2"]
+                  }),
+                  React.createElement(FundingTier, { 
+                    title: "【訂閱制】香氛年票",
+                    price: 1200,
+                    discount: "5折",
+                    limit: "100",
+                    items: ["索拉花噴頭 x12", "每月配送一朵", "含季節限定款花型"]
+                  })
+                ),
+
+                /* Funds Allocation */
+                React.createElement("div", { className: "flex flex-col md:flex-row items-center gap-12 max-w-5xl mx-auto mb-16" },
+                   React.createElement("div", { className: "w-full md:w-1/2" },
+                     React.createElement("h3", { className: "text-2xl font-serif text-slate-900 mb-6" }, "資金分配規劃"),
+                     React.createElement("p", { className: "text-slate-600 mb-8 leading-relaxed" },
+                       "您的每一分贊助，我們都將透明地用於產品實現。其中生產製造佔比最高 (45%)，以確保達到精品級的工藝水準。"
+                     ),
+                     React.createElement("ul", { className: "space-y-4" },
+                       [
+                         { label: "生產與製造", val: "45%", color: "bg-[#002147]" },
+                         { label: "研發與優化", val: "20%", color: "bg-[#D4AF37]" },
+                         { label: "行銷與廣告", val: "20%", color: "bg-gray-400" },
+                         { label: "物流與營運", val: "10%", color: "bg-gray-300" },
+                         { label: "預備金", val: "5%", color: "bg-gray-200" }
+                       ].map((item, idx) => (
+                         React.createElement("li", { key: idx, className: "flex items-center justify-between text-sm border-b border-gray-100 pb-2" },
+                           React.createElement("div", { className: "flex items-center" },
+                             React.createElement("span", { className: `w-3 h-3 rounded-full mr-3 ${item.color}` }),
+                             React.createElement("span", { className: "text-slate-700" }, item.label)
+                           ),
+                           React.createElement("span", { className: "font-bold text-slate-900" }, item.val)
+                         )
+                       ))
+                     )
+                   ),
+                   React.createElement("div", { className: "w-full md:w-1/2 flex justify-center" },
+                     /* Simple CSS Pie Chart representation using conic-gradient */
+                     React.createElement("div", { 
+                       className: "w-64 h-64 rounded-full shadow-inner relative",
+                       style: {
+                         background: `conic-gradient(
+                           #002147 0% 45%, 
+                           #D4AF37 45% 65%, 
+                           #9CA3AF 65% 85%, 
+                           #D1D5DB 85% 95%, 
+                           #E5E7EB 95% 100%
+                         )`
+                       }
+                     },
+                       React.createElement("div", { className: "absolute inset-0 m-12 bg-[#FAFAFA] rounded-full flex items-center justify-center shadow-md" },
+                         React.createElement("div", { className: "text-center" },
+                            React.createElement(PieChart, { className: "mx-auto text-slate-400 mb-1", size: 24 }),
+                            React.createElement("span", { className: "text-xs text-slate-400" }, "Total Goal"),
+                            React.createElement("p", { className: "font-bold text-slate-800" }, "NT$ 2M")
+                         )
+                       )
+                     )
+                   )
+                ),
+
+                /* New Business Model Link Section */
+                React.createElement("div", { className: "max-w-3xl mx-auto text-center border-t border-gray-200 pt-12" },
+                   React.createElement("p", { className: "text-slate-500 mb-6 italic" }, "想更深入了解我們的獲利模式與未來願景嗎？"),
+                   React.createElement("a", { 
+                     href: "https://gemini.google.com/share/185a2b6ad070", 
+                     target: "_blank", 
+                     rel: "noopener noreferrer",
+                     className: "inline-flex items-center space-x-2 border border-[#D4AF37] text-[#D4AF37] px-8 py-3 rounded-full hover:bg-[#D4AF37] hover:text-white transition-all duration-300 uppercase tracking-widest text-sm"
+                   },
+                     React.createElement("span", null, "瞭解商業模式"),
+                     React.createElement(ChevronRight, { size: 16 })
+                   )
+                )
+
+              )
+            )
+          );
+        };
+
+        const TeamMember = ({ role, title, desc }) => (
+          React.createElement("div", { className: "flex flex-col items-center text-center p-6 bg-slate-50/80 rounded-xl border border-slate-100 hover:bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group h-full" },
+            React.createElement("div", { className: "w-20 h-20 bg-slate-200 rounded-full mb-4 overflow-hidden border-2 border-white shadow-md group-hover:border-[#D4AF37] transition-colors" },
+               /* Placeholder avatar */
+               React.createElement("div", { className: "w-full h-full bg-slate-300 flex items-center justify-center text-slate-500" },
+                 React.createElement(Users, { size: 28 })
+               )
+            ),
+            React.createElement("h4", { className: "text-lg font-serif text-slate-900 mb-1" }, title),
+            React.createElement("p", { className: "text-xs uppercase tracking-widest text-[#D4AF37] mb-3 font-medium" }, role),
+            React.createElement("p", { className: "text-sm text-slate-500 leading-relaxed" }, desc)
+          )
+        );
+
+        const TeamSection = () => {
+          return (
+            React.createElement("div", { className: "py-24 bg-white min-h-screen flex items-center" },
+              React.createElement("div", { className: "container mx-auto px-6" },
+                React.createElement(SectionHeading, { 
+                  title: "核心團隊", 
+                  subtitle: "一群對香氛與設計充滿執著的跨領域專家，只為打造出完美的擴香儀式。"
+                }),
+                
+                React.createElement("div", { className: "flex flex-col xl:flex-row items-center gap-12" },
+                  
+                  /* Image Area - Visual Anchor */
+                  React.createElement("div", { className: "w-full xl:w-5/12 animate-slide-in-left" },
+                    React.createElement("div", { className: "relative group" },
+                         /* Decorative blur effect behind image */
+                         React.createElement("div", { className: "absolute -inset-1 bg-gradient-to-r from-[#D4AF37] to-[#f5f5f4] rounded-2xl blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200" }),
+                         React.createElement("img", { 
+                           src: "https://static.wixstatic.com/media/7a9f89_3820583251d1449fa4e992ca88f558a0~mv2.png", 
+                           alt: "AURA SOLA Team", 
+                           className: "relative w-full rounded-2xl shadow-2xl object-cover aspect-[4/3] transform transition duration-500 hover:scale-[1.01]"
+                         })
+                    )
+                  ),
+
+                  /* Content Area - Team Grid */
+                  React.createElement("div", { className: "w-full xl:w-7/12 animate-slide-in-right" },
+                    React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6" },
+                      React.createElement(TeamMember, { 
+                        title: "首席香氛顧問", 
+                        role: "英國 IFA 國際芳療師",
+                        desc: "負責霧化效能測試，確保每一滴精油保留其嗅覺層次與療癒價值。監製季節限定香氣配方。"
+                      }),
+                      React.createElement(TeamMember, { 
+                        title: "設計總監", 
+                        role: "Red Dot Award Winner",
+                        desc: "曾獲德國紅點設計大獎肯定，擅長將「減法美學」融入生活用品，主導產品外觀與使用者體驗。"
+                      }),
+                      React.createElement(TeamMember, { 
+                        title: "產品研發總監", 
+                        role: "資深產品設計師",
+                        desc: "擁有豐富消費性電子開發經驗。成功開發專利「虹吸式花朵模組」與「隱形磁吸」結構。"
+                      }),
+                      React.createElement(TeamMember, { 
+                        title: "品牌營運團隊", 
+                        role: "FMCG & 精品行銷",
+                        desc: "匯聚來自精品與生活風格產業的資深行銷人，精準定位市場策略，將優雅體驗推向全球。"
+                      })
+                    )
+                  )
+                )
+              )
+            )
+          );
+        };
+
+        const Footer = () => {
+          return (
+            React.createElement("footer", { className: "bg-[#002147] text-white py-16 mt-auto" },
+              React.createElement("div", { className: "container mx-auto px-6" },
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-4 gap-12 mb-12 border-b border-white/10 pb-12" },
+                  React.createElement("div", { className: "col-span-1 md:col-span-2" },
+                    React.createElement("h2", { className: "text-3xl font-serif mb-6 tracking-wider" }, "AURA SOLA"),
+                    React.createElement("p", { className: "text-gray-400 max-w-md leading-relaxed mb-6" },
+                      "在呼吸之間，遇見靜靜盛放的自己。", React.createElement("br"),
+                      "AURA SOLA 致力於將傳統擴香設備轉化為居家生活的情緒設計。"
+                    ),
+                    React.createElement("div", { className: "flex space-x-4" },
+                      React.createElement("a", { href: "#", className: "w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-[#D4AF37] hover:border-[#D4AF37] transition-colors" },
+                        React.createElement("span", { className: "sr-only" }, "Facebook"),
+                        React.createElement("span", { className: "font-serif" }, "F")
+                      ),
+                      React.createElement("a", { href: "#", className: "w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-[#D4AF37] hover:border-[#D4AF37] transition-colors" },
+                        React.createElement("span", { className: "sr-only" }, "Instagram"),
+                        React.createElement("span", { className: "font-serif" }, "I")
+                      )
+                    )
+                  ),
+                  
+                  React.createElement("div", null,
+                    React.createElement("h4", { className: "text-[#D4AF37] uppercase tracking-widest text-sm font-semibold mb-6" }, "Contact"),
+                    React.createElement("ul", { className: "space-y-4 text-gray-400 text-sm" },
+                      React.createElement("li", null, "hello@aurasola.com"),
+                      React.createElement("li", null, "+886 2 1234 5678"),
+                      React.createElement("li", null, "台北市信義區松高路123號")
+                    )
+                  ),
+
+                  React.createElement("div", null,
+                    React.createElement("h4", { className: "text-[#D4AF37] uppercase tracking-widest text-sm font-semibold mb-6" }, "Links"),
+                    React.createElement("ul", { className: "space-y-4 text-gray-400 text-sm" },
+                      React.createElement("li", null, React.createElement("a", { href: "#", className: "hover:text-white transition-colors" }, "品牌故事")),
+                      React.createElement("li", null, React.createElement("a", { href: "#", className: "hover:text-white transition-colors" }, "募資計畫")),
+                      React.createElement("li", null, React.createElement("a", { href: "#", className: "hover:text-white transition-colors" }, "常見問題")),
+                      React.createElement("li", null, React.createElement("a", { href: "#", className: "hover:text-white transition-colors" }, "隱私權政策"))
+                    )
+                  )
+                ),
+                
+                React.createElement("div", { className: "flex flex-col md:flex-row justify-between items-center text-xs text-gray-500" },
+                  React.createElement("p", null, "© 2026 AURA SOLA Inc. All rights reserved."),
+                  React.createElement("p", { className: "mt-2 md:mt-0" }, "Designed for Pitch Presentation")
+                )
+              )
+            )
+          );
+        };
+
+        // Main App Render
+        const App = () => {
+          const [activeTab, setActiveTab] = useState('home');
+
+          useEffect(() => {
+            // 確保每次切換頁籤時，視窗滾動到最上方
+            window.scrollTo(0, 0);
+          }, [activeTab]);
+
+          return (
+            React.createElement("div", { className: "font-sans text-slate-900 bg-white selection:bg-[#D4AF37] selection:text-white flex flex-col min-h-screen" },
+              React.createElement(Navigation, { activeTab: activeTab, setActiveTab: setActiveTab }),
+              
+              /* Content Area with Top Padding for Fixed Nav */
+              React.createElement("main", { className: "flex-grow pt-20" },
+                activeTab === 'home' && React.createElement(HeroSection, { onExploreClick: () => setActiveTab('about') }),
+                activeTab === 'about' && React.createElement(AboutSection),
+                activeTab === 'solution' && React.createElement(SolutionSection),
+                activeTab === 'patent' && React.createElement(PatentSection),
+                activeTab === 'roadmap' && React.createElement(RoadmapSection),
+                activeTab === 'business' && React.createElement(BusinessModelSection), // 新增商業模式頁面
+                activeTab === 'crowdfunding' && React.createElement(CrowdfundingSection),
+                activeTab === 'team' && React.createElement(TeamSection)
+              ),
+
+              /* Footer 只在非首頁顯示，或根據需求調整 */
+              activeTab !== 'home' && React.createElement(Footer)
+            )
+          );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>
